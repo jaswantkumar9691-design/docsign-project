@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: docsign-backend
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "1440"
+      - key: DATABASE_URL
+        value: sqlite:////app/storage/docsign.db
+      - key: UPLOAD_DIR
+        value: /app/storage/uploads
+      - key: SIGNED_DIR
+        value: /app/storage/signed
+      - key: MAX_UPLOAD_MB
+        value: "15"
+      - key: PUBLIC_BASE_URL
+        sync: false   # set this manually once Render assigns your service URL
+
+# NOTE: Render's free plan does not include a persistent disk — the
+# /app/storage folder (and the SQLite DB) is wiped on every restart or
+# redeploy. That's fine for demoing this project, but for anything real:
+#   1. Upgrade to a paid plan and add a "disk:" block mounted at /app/storage, OR
+#   2. Point DATABASE_URL at a real Postgres instance (Render offers a free
+#      Postgres tier) and swap file storage for S3-compatible object storage.
+# The code doesn't need to change for option 2 — just the DATABASE_URL and
+# a small swap in app/services/storage.py.
